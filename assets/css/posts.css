@@ -1,0 +1,509 @@
+/* ================================================================
+   CampuSphere — posts.css (v4)
+   Modern, aesthetic post cards — like/comment/share/report
+   ================================================================ */
+
+/* ── Post Card ─────────────────────────────────────────────── */
+.post-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.28s ease, transform 0.22s ease;
+  animation: postIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.post-card:hover {
+  box-shadow: 0 8px 32px rgba(79, 70, 229, 0.13), 0 2px 8px rgba(15, 23, 42, 0.06);
+  transform: translateY(-3px);
+}
+
+@keyframes postIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.post-inner {
+  padding: 20px 22px 16px;
+}
+
+/* ── Post Header ────────────────────────────────────────────── */
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* Real user avatar */
+.post-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--lavender-mid);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.15);
+  display: block;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.post-card:hover .post-avatar {
+  transform: scale(1.05);
+}
+
+/* Anonymous avatar */
+.post-avatar-anon {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border: 2px solid var(--lavender-mid);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
+}
+
+.post-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-user {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--navy);
+  display: block;
+  margin-bottom: 1px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.post-time {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+/* Club badge on top-right of post */
+.post-badge {
+  background: var(--lavender);
+  color: var(--indigo);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--lavender-mid);
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+/* ── Post Body ──────────────────────────────────────────────── */
+.post-content {
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--text);
+  margin-bottom: 14px;
+  word-break: break-word;
+}
+
+/* ── Media ──────────────────────────────────────────────────── */
+.post-media {
+  margin-bottom: 14px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.post-media img {
+  width: 100%;
+  display: block;
+  max-height: 480px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  transition: transform 0.35s ease;
+}
+
+.post-media:hover img {
+  transform: scale(1.015);
+}
+
+.post-media video {
+  width: 100%;
+  display: block;
+  background: #000;
+  border-radius: 16px;
+}
+
+/* ── Action Bar ─────────────────────────────────────────────── */
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+}
+
+/* Base action button — pill ghost style */
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ripple shimmer on hover */
+.action-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255, 255, 255, 0.4));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.action-btn:hover::before {
+  opacity: 1;
+}
+
+/* ── Like button  ❤️ ── */
+.action-btn.like-btn {
+  color: var(--text-muted);
+}
+
+.action-btn.like-btn:hover,
+.action-btn.like-btn.liked {
+  background: linear-gradient(135deg, #FEE2E2, #FECDD3);
+  border-color: #FCA5A5;
+  color: #DC2626;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.2);
+}
+
+.action-btn.like-btn .like-icon {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: inline-block;
+}
+
+.action-btn.like-btn:hover .like-icon {
+  transform: scale(1.35) rotate(-10deg);
+}
+
+/* ── Comment button  💬 ── */
+.action-btn.comment-btn:hover {
+  background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+  border-color: #A5B4FC;
+  color: #4F46E5;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.18);
+}
+
+.action-btn.comment-btn:hover .comment-icon {
+  transform: scale(1.25) rotate(8deg);
+}
+
+.action-btn.comment-btn .comment-icon {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Share button  🔗 ── */
+.action-btn.share-btn:hover {
+  background: linear-gradient(135deg, #F0FDF4, #DCFCE7);
+  border-color: #86EFAC;
+  color: #16A34A;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.18);
+}
+
+.action-btn.share-btn:hover .share-icon {
+  transform: scale(1.25) translateX(2px);
+}
+
+.action-btn.share-btn .share-icon {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Report button  🚩 ── */
+.action-btn.report-btn {
+  margin-left: auto;
+  /* push to far right */
+  color: var(--text-faint);
+  border-color: transparent;
+  background: transparent;
+  padding: 8px 12px;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.action-btn.report-btn:hover {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #EF4444;
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.15);
+}
+
+/* ── Delete button  🗑 ── */
+.action-btn.del-btn {
+  color: var(--text-faint);
+  border-color: transparent;
+  background: transparent;
+  padding: 8px 12px;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.action-btn.del-btn:hover {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #DC2626;
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.15);
+}
+
+/* ── Comments Section ────────────────────────────────────────── */
+.comments-section {
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface-2);
+  padding: 16px 22px 18px;
+}
+
+/* Individual comment */
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.comment-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  animation: commentIn 0.25s ease;
+}
+
+@keyframes commentIn {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.comment-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--lavender-mid);
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: white;
+  font-weight: 700;
+}
+
+.comment-bubble {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 14px 4px;
+  padding: 9px 14px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.comment-bubble strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--indigo);
+  margin-bottom: 2px;
+}
+
+.comment-bubble p {
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.comment-bubble small {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 4px;
+  display: block;
+}
+
+/* Comment input row */
+.comment-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.comment-input-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--lavender-mid);
+  flex-shrink: 0;
+}
+
+.comment-input-wrap {
+  flex: 1;
+  position: relative;
+}
+
+.comment-input-wrap input {
+  width: 100%;
+  padding: 10px 52px 10px 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.comment-input-wrap input:focus {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 3.5px rgba(79, 70, 229, 0.1);
+}
+
+.comment-input-wrap input::placeholder {
+  color: var(--text-faint);
+}
+
+/* Send button inside input */
+.comment-send-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  border: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+  transition: all 0.2s;
+  padding: 0;
+}
+
+.comment-send-btn:hover {
+  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+  opacity: 1;
+}
+
+/* Empty comments */
+.comments-list .no-comments {
+  font-size: 13px;
+  color: var(--text-faint);
+  font-style: italic;
+  text-align: center;
+  padding: 8px 0;
+}
+
+/* ── Shared toast ────────────────────────────────────────────── */
+.share-toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: #0F172A;
+  color: white;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  z-index: 999;
+  white-space: nowrap;
+}
+
+.share-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Reply mention ── */
+.reply-mention {
+  color: var(--indigo);
+  font-weight: 700;
+  font-size: 12.5px;
+  background: var(--lavender);
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 3px;
+}
+
+/* ── Reply button ── */
+.reply-btn {
+  background: none;
+  border: none;
+  color: var(--indigo);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.reply-btn:hover {
+  background: var(--lavender);
+  color: var(--violet);
+}

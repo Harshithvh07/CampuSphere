@@ -1,0 +1,899 @@
+/* ================================================================
+   CampuSphere — messages.css  (v2 — Full Redesign)
+   Covers: FAB button, slide-in panel, conversations list,
+           search results, chat bubbles, requests panel.
+   All class names match messages.js exactly.
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,wght@0,700;0,900;1,700&display=swap');
+
+/* ── Shared tokens ── */
+:root {
+  --m-indigo:      #4F46E5;
+  --m-violet:      #7C3AED;
+  --m-lavender:    #EEF2FF;
+  --m-lav-mid:     #C7D2FE;
+  --m-lav-deep:    #A5B4FC;
+  --m-navy:        #0F172A;
+  --m-navy-mid:    #1E293B;
+  --m-text:        #1E293B;
+  --m-muted:       #64748B;
+  --m-faint:       #94A3B8;
+  --m-surface:     #FFFFFF;
+  --m-surface-2:   #F8FAFF;
+  --m-border:      #E2E8F0;
+  --m-border-soft: #F1F5F9;
+  --m-success:     #059669;
+  --m-danger:      #DC2626;
+  --m-glow:        rgba(79,70,229,0.18);
+  --m-r-sm:   8px;
+  --m-r-md:   14px;
+  --m-r-lg:   20px;
+  --m-r-full: 999px;
+  --m-nav-h:  64px;
+  --m-shadow-xs: 0 1px 2px rgba(15,23,42,0.05);
+  --m-shadow-sm: 0 2px 8px rgba(15,23,42,0.07), 0 1px 2px rgba(15,23,42,0.04);
+  --m-shadow-md: 0 4px 20px rgba(15,23,42,0.09), 0 2px 6px rgba(15,23,42,0.05);
+}
+
+body.dark-mode {
+  --m-surface:     #1E293B;
+  --m-surface-2:   #0F172A;
+  --m-text:        #F8FAFC;
+  --m-muted:       #94A3B8;
+  --m-faint:       #475569;
+  --m-border:      #334155;
+  --m-border-soft: #1E293B;
+  --m-navy:        #F8FAFC;
+  --m-navy-mid:    #E2E8F0;
+  --m-lavender:    #1E293B;
+  --m-lav-mid:     #334155;
+  --m-lav-deep:    #475569;
+}
+
+
+/* ================================================================
+   UTILITY
+================================================================ */
+.hidden     { display: none !important; }
+.hidden-dot { visibility: hidden; }
+
+/* ================================================================
+   FAB — floating action button (bottom-right, below navbar)
+================================================================ */
+.msg-btn {
+  position: fixed;
+  bottom: 32px; right: 32px;
+  z-index: 150;
+  background: linear-gradient(135deg, var(--m-indigo), var(--m-violet));
+  color: white; border: none;
+  padding: 13px 22px;
+  border-radius: var(--m-r-full);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 8px 28px rgba(79,70,229,0.42);
+  display: inline-flex; align-items: center; gap: 9px;
+  transition: all 0.25s; letter-spacing: 0.2px;
+}
+.msg-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 12px 38px rgba(124,58,237,0.52);
+  opacity: 1;
+}
+.msg-btn:active { transform: translateY(0) scale(1); }
+
+/* Red notification dot on FAB */
+.request-dot {
+  display: inline-block;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #EF4444;
+  font-size: 0;
+  box-shadow: 0 0 0 2px rgba(239,68,68,0.25);
+  animation: dotPulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes dotPulse {
+  0%,100% { box-shadow: 0 0 0 2px rgba(239,68,68,0.22); }
+  50%      { box-shadow: 0 0 0 5px rgba(239,68,68,0.08); }
+}
+
+/* ================================================================
+   MESSAGES PANEL WRAPPER — slides in from right
+================================================================ */
+.messages-wrapper {
+  position: fixed;
+  top: var(--m-nav-h);
+  right: 0;
+  width: 900px; max-width: 96vw;
+  height: calc(100vh - var(--m-nav-h));
+  background: var(--m-surface-2);
+  border-left: 1px solid var(--m-border);
+  box-shadow: -16px 0 60px rgba(79,70,229,0.1), -2px 0 8px rgba(15,23,42,0.05);
+  display: flex; flex-direction: column;
+  z-index: 180;
+  transform: translateX(0);
+  transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.messages-wrapper.hidden { transform: translateX(105%); }
+
+/* ================================================================
+   PANEL HEADER
+================================================================ */
+.messages-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 22px;
+  height: 60px; flex-shrink: 0;
+  background: var(--m-surface);
+  border-bottom: 1px solid var(--m-border);
+  position: relative;
+}
+
+/* Animated rainbow top border */
+.messages-header::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg,
+    var(--m-indigo), var(--m-violet), #a855f7, var(--m-indigo));
+  background-size: 200% 100%;
+  animation: headerShimmer 4s linear infinite;
+}
+@keyframes headerShimmer {
+  from { background-position: 0% 0%; }
+  to   { background-position: 200% 0%; }
+}
+
+.messages-header h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 17px; font-weight: 900;
+  color: var(--m-navy); letter-spacing: -0.3px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.close-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--m-surface-2); color: var(--m-muted);
+  border: 1.5px solid var(--m-border);
+  padding: 7px 16px; border-radius: var(--m-r-full);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; box-shadow: var(--m-shadow-xs);
+}
+.close-btn:hover {
+  background: #FEF2F2; border-color: #FECACA;
+  color: var(--m-danger); transform: scale(1.03);
+}
+
+/* ================================================================
+   LAYOUT: conversations (240px) | chat (flex-1) | requests (210px)
+================================================================ */
+.messages-container {
+  flex: 1; display: flex; flex-direction: column; overflow: hidden;
+}
+.messages-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr 210px;
+  flex: 1; overflow: hidden; height: 100%;
+}
+
+/* ================================================================
+   LEFT COLUMN — Conversations & Search
+================================================================ */
+.conversations-panel {
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--m-border);
+  background: var(--m-surface);
+  overflow: hidden;
+}
+
+.conversations-panel h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 13px; font-weight: 700; color: var(--m-navy);
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--m-border-soft);
+  display: flex; align-items: center; gap: 7px;
+  flex-shrink: 0; margin: 0;
+}
+.conversations-panel h3::before {
+  content: '';
+  width: 4px; height: 16px;
+  background: linear-gradient(180deg, var(--m-indigo), var(--m-violet));
+  border-radius: var(--m-r-full); flex-shrink: 0;
+}
+
+/* Search input */
+.user-search {
+  width: calc(100% - 24px) !important;
+  margin: 10px 12px 6px !important;
+  padding: 9px 14px !important;
+  border: 1.5px solid var(--m-border) !important;
+  border-radius: var(--m-r-full) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 13px !important; color: var(--m-text) !important;
+  background: var(--m-surface-2) !important;
+  outline: none !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+  box-sizing: border-box !important;
+  display: block !important;
+}
+.user-search:focus {
+  border-color: var(--m-indigo) !important;
+  box-shadow: 0 0 0 3.5px rgba(79,70,229,0.1) !important;
+  background: white !important;
+}
+.user-search::placeholder { color: var(--m-faint); }
+
+/* Scrollable list areas */
+.search-results,
+.conversations-list {
+  overflow-y: auto;
+  padding: 4px 8px 10px;
+  display: flex; flex-direction: column; gap: 2px;
+  flex: 1;
+}
+
+/* ── .item ── used for BOTH search results AND conversation rows */
+.item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 9px 10px;
+  border-radius: var(--m-r-md);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.12s;
+  position: relative;
+  text-decoration: none !important;
+}
+.item:hover {
+  background: var(--m-lavender);
+  transform: translateX(3px);
+}
+
+/* Avatar img inside .item — JS injects inline style, we override cleanly */
+.item img[style] {
+  width: 38px !important; height: 38px !important;
+  border-radius: 50% !important; object-fit: cover !important;
+  border: 2px solid var(--m-lav-mid) !important;
+  box-shadow: var(--m-shadow-xs) !important;
+  flex-shrink: 0 !important;
+  transition: border-color 0.15s !important;
+  vertical-align: middle !important;
+}
+.item:hover img[style] { border-color: var(--m-indigo) !important; }
+
+/* Name bold text */
+.item b {
+  font-size: 13.5px; font-weight: 700; color: var(--m-text);
+  display: block; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+/* Sub text (clubs) */
+.item small {
+  font-size: 11.5px; color: var(--m-faint); font-weight: 400;
+  display: block; margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+/* Text block wrapper when JS uses a div */
+.item > div:not([style]) {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column;
+}
+
+/* "Say hi..." mini input inside search result */
+.item input[type="text"],
+.item input:not([type="hidden"]) {
+  width: 100% !important;
+  margin: 5px 0 4px !important;
+  padding: 7px 12px !important;
+  border: 1.5px solid var(--m-border) !important;
+  border-radius: var(--m-r-md) !important;
+  font-size: 13px !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  background: var(--m-surface-2) !important;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+  box-sizing: border-box !important;
+}
+.item input:focus {
+  border-color: var(--m-indigo) !important;
+  box-shadow: 0 0 0 3px rgba(79,70,229,0.1) !important;
+}
+
+/* Send button inside search item */
+.item button {
+  margin-top: 5px !important;
+  padding: 7px 14px !important;
+  border-radius: var(--m-r-md) !important;
+  background: linear-gradient(135deg, var(--m-indigo), var(--m-violet)) !important;
+  color: white !important; border: none !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 12.5px !important; font-weight: 700 !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 8px var(--m-glow) !important;
+  transition: all 0.2s !important;
+  width: 100% !important;
+  display: block !important;
+}
+.item button:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 14px rgba(124,58,237,0.35) !important;
+  opacity: 1 !important;
+}
+
+/* Empty search / no-convo paragraph */
+.search-results p,
+.conversations-list p {
+  font-size: 13px; color: var(--m-faint);
+  font-style: italic; text-align: center;
+  padding: 20px 8px; margin: 0;
+}
+
+/* ================================================================
+   CENTRE COLUMN — Active chat
+================================================================ */
+.chat-panel {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--m-surface-2);
+}
+
+/* Scrollable messages area */
+.chat-messages {
+  flex: 1; overflow-y: auto;
+  padding: 20px 18px;
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--m-surface-2);
+}
+
+/* Empty/select-conversation text */
+.chat-messages .muted,
+#messages p {
+  font-size: 14px; color: var(--m-faint);
+  text-align: center; font-style: italic;
+  margin: 0; padding: 0;
+}
+
+/* Empty state block */
+.msg-empty-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 100%; gap: 12px;
+  opacity: 0.6; pointer-events: none;
+  animation: emptyFadeIn 0.5s ease;
+}
+@keyframes emptyFadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:0.6; transform:translateY(0); } }
+
+.msg-empty-icon {
+  font-size: 52px;
+  animation: emptyFloat 3s ease-in-out infinite;
+  display: block;
+}
+@keyframes emptyFloat {
+  0%,100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-8px) rotate(4deg); }
+}
+.msg-empty-title {
+  font-family: 'Fraunces', serif;
+  font-size: 17px; font-weight: 900;
+  color: var(--m-navy); letter-spacing: -0.3px;
+}
+.msg-empty-sub {
+  font-size: 13px; color: var(--m-faint);
+  text-align: center; max-width: 240px; line-height: 1.5;
+}
+
+/* ── Chat message row ── */
+.chat-msg {
+  display: flex; align-items: flex-end; gap: 10px;
+  max-width: 78%;
+  animation: msgIn 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+@keyframes msgIn {
+  from { opacity:0; transform:translateY(10px) scale(0.98); }
+  to   { opacity:1; transform:translateY(0)   scale(1);    }
+}
+
+/* "them" — left-aligned */
+.chat-msg.them {
+  align-self: flex-start;
+  flex-direction: row;
+}
+/* "me" — right-aligned, reversed */
+.chat-msg.me {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+/* Profile photo beside bubble */
+.chat-avatar {
+  width: 34px !important; height: 34px !important;
+  border-radius: 50% !important; object-fit: cover !important;
+  flex-shrink: 0 !important;
+  border: 2px solid var(--m-lav-mid) !important;
+  box-shadow: var(--m-shadow-xs) !important;
+}
+.chat-msg.me .chat-avatar {
+  border-color: rgba(99,102,241,0.35) !important;
+}
+
+/* Bubble column (name + text) */
+.chat-bubble {
+  display: flex; flex-direction: column; gap: 3px;
+  max-width: 100%;
+}
+
+/* ── Sender name (above bubble for "them") ── */
+.chat-name {
+  font-size: 11.5px; font-weight: 700;
+  color: var(--m-indigo);
+  padding: 0 5px;
+  letter-spacing: 0.15px;
+  margin-bottom: 1px;
+}
+/* Hide name for own messages */
+.chat-msg.me .chat-name { display: none; }
+
+/* ── Message bubble text ── */
+.chat-text {
+  padding: 10px 15px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px; font-weight: 400; line-height: 1.58;
+  word-break: break-word; white-space: pre-wrap;
+  position: relative;
+}
+
+/* "them" — white card */
+.chat-msg.them .chat-text {
+  background: var(--m-surface);
+  border: 1px solid var(--m-border);
+  color: var(--m-text);
+  border-radius: 4px 18px 18px 18px;
+  box-shadow: var(--m-shadow-xs);
+}
+
+/* "me" — indigo gradient */
+.chat-msg.me .chat-text {
+  background: linear-gradient(135deg, var(--m-indigo) 0%, var(--m-violet) 100%);
+  color: white;
+  border-radius: 18px 4px 18px 18px;
+  box-shadow: 0 4px 16px rgba(79,70,229,0.3);
+}
+
+/* ── Message Input ── */
+.chat-input {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px;
+  border-top: 1px solid var(--m-border);
+  background: var(--m-surface);
+  flex-shrink: 0;
+}
+
+.chat-input input {
+  flex: 1 !important; margin: 0 !important;
+  padding: 11px 18px !important;
+  border: 1.5px solid var(--m-border) !important;
+  border-radius: var(--m-r-full) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 14px !important; color: var(--m-text) !important;
+  background: var(--m-surface-2) !important;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+.chat-input input:focus {
+  border-color: var(--m-indigo) !important;
+  box-shadow: 0 0 0 3.5px rgba(79,70,229,0.1) !important;
+  background: white !important;
+}
+.chat-input input::placeholder { color: var(--m-faint); }
+
+.chat-input button {
+  flex-shrink: 0 !important;
+  padding: 11px 22px !important;
+  border-radius: var(--m-r-full) !important;
+  background: linear-gradient(135deg, var(--m-indigo), var(--m-violet)) !important;
+  color: white !important; border: none !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 13.5px !important; font-weight: 700 !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 14px var(--m-glow) !important;
+  transition: all 0.2s !important;
+}
+.chat-input button:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(124,58,237,0.38) !important;
+  opacity: 1 !important;
+}
+
+/* ================================================================
+   RIGHT COLUMN — Message Requests
+================================================================ */
+.requests-panel {
+  display: flex; flex-direction: column;
+  border-left: 1px solid var(--m-border);
+  background: var(--m-surface);
+  overflow: hidden;
+}
+
+.requests-panel h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 13px; font-weight: 700; color: var(--m-navy);
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--m-border-soft);
+  display: flex; align-items: center; gap: 7px;
+  flex-shrink: 0; margin: 0;
+}
+.requests-panel h3::before {
+  content: '';
+  width: 4px; height: 16px;
+  background: linear-gradient(180deg, #EF4444, #F97316);
+  border-radius: var(--m-r-full); flex-shrink: 0;
+}
+
+/* JS fills #requests div with .item elements */
+#requests {
+  flex: 1; overflow-y: auto;
+  padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+/* Override .item inside requests for vertical card layout */
+#requests .item {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  padding: 12px 12px !important;
+  background: var(--m-surface-2) !important;
+  border: 1px solid var(--m-border) !important;
+  border-radius: var(--m-r-md) !important;
+  cursor: default !important;
+  transform: none !important;
+}
+#requests .item:hover {
+  background: var(--m-lavender) !important;
+  border-color: var(--m-lav-mid) !important;
+  transform: none !important;
+}
+
+/* Name inside request card */
+#requests .item b {
+  font-size: 13px !important; font-weight: 700 !important;
+  color: var(--m-text) !important;
+  white-space: normal !important;
+  max-width: none !important;
+}
+
+/* Accept / Reject buttons in request card */
+#requests .item button {
+  flex: 1 !important;
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+  border-radius: var(--m-r-md) !important;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Accept = green */
+#requests .item button:nth-of-type(1) {
+  background: linear-gradient(135deg, #059669, #10B981) !important;
+  box-shadow: 0 2px 8px rgba(5,150,105,0.25) !important;
+}
+#requests .item button:nth-of-type(1):hover {
+  box-shadow: 0 4px 14px rgba(5,150,105,0.35) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Reject = red */
+#requests .item button:nth-of-type(2) {
+  background: linear-gradient(135deg, #DC2626, #EF4444) !important;
+  box-shadow: 0 2px 8px rgba(220,38,38,0.22) !important;
+}
+#requests .item button:nth-of-type(2):hover {
+  box-shadow: 0 4px 14px rgba(220,38,38,0.35) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* "No requests" fallback */
+#requests:empty::after,
+.requests-panel .item-empty {
+  display: block;
+  font-size: 13px; color: var(--m-faint);
+  font-style: italic; text-align: center;
+  padding: 24px 12px;
+  content: 'No pending requests';
+}
+
+/* ================================================================
+   SCROLLBARS
+================================================================ */
+.search-results::-webkit-scrollbar,
+.conversations-list::-webkit-scrollbar,
+.chat-messages::-webkit-scrollbar,
+#requests::-webkit-scrollbar { width: 4px; }
+
+.search-results::-webkit-scrollbar-track,
+.conversations-list::-webkit-scrollbar-track,
+.chat-messages::-webkit-scrollbar-track,
+#requests::-webkit-scrollbar-track { background: transparent; }
+
+.search-results::-webkit-scrollbar-thumb,
+.conversations-list::-webkit-scrollbar-thumb,
+.chat-messages::-webkit-scrollbar-thumb,
+#requests::-webkit-scrollbar-thumb {
+  background: var(--m-lav-mid); border-radius: 999px;
+}
+.conversations-list::-webkit-scrollbar-thumb:hover,
+.chat-messages::-webkit-scrollbar-thumb:hover { background: var(--m-indigo); }
+
+/* ================================================================
+   RESPONSIVE
+================================================================ */
+@media (max-width: 860px) {
+  .messages-wrapper { width: 100%; max-width: 100%; }
+  .messages-layout  { grid-template-columns: 1fr; }
+  .conversations-panel, .requests-panel { display: none; }
+  .chat-panel { display: flex; }
+}
+
+/* ================================================================
+   MESSAGES v2 ADDITIONS
+   New elements: chat-panel-header, chat-icon-btn, media bubbles,
+   group modal, audio/video/image in bubbles
+================================================================ */
+
+/* ── Chat panel header (active convo name + actions) ── */
+.chat-panel-header {
+  align-items: center; gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--m-border);
+  background: var(--m-surface);
+  flex-shrink: 0;
+}
+
+/* ── Icon buttons in chat input bar ── */
+.chat-icon-btn {
+  flex-shrink: 0;
+  background: var(--m-surface-2);
+  border: 1.5px solid var(--m-border);
+  border-radius: var(--m-r-sm);
+  padding: 8px 10px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1;
+  color: var(--m-text);
+}
+.chat-icon-btn:hover {
+  background: var(--m-lavender);
+  border-color: var(--m-lav-mid);
+  transform: scale(1.08);
+}
+
+/* ── Media in chat bubbles ── */
+.chat-media-img {
+  display: block;
+  max-width: 220px; max-height: 180px;
+  border-radius: 10px; object-fit: cover;
+  cursor: zoom-in; margin-top: 4px;
+  transition: opacity 0.15s;
+}
+.chat-media-img:hover { opacity: 0.9; }
+
+.chat-media-video {
+  display: block;
+  max-width: 260px; max-height: 180px;
+  border-radius: 10px; margin-top: 4px;
+  background: #000;
+}
+
+.chat-media-audio {
+  display: block;
+  width: 100%; max-width: 260px;
+  height: 36px; margin-top: 4px;
+}
+
+/* Time stamp inside bubble */
+.chat-time {
+  font-size: 10.5px;
+  color: var(--m-faint);
+  margin-top: 3px;
+  display: block;
+  text-align: right;
+}
+.chat-msg.me .chat-time { color: rgba(255,255,255,0.55); }
+
+/* ── Group modal ── */
+.gm-overlay {
+  position: absolute; inset: 0;
+  background: rgba(15,23,42,0.55);
+  backdrop-filter: blur(4px);
+}
+.gm-card {
+  position: relative; z-index: 1;
+  background: var(--m-surface);
+  border-radius: var(--m-r-xl);
+  width: 420px; max-width: 94vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(15,23,42,0.22);
+  animation: cardSlideIn 0.3s cubic-bezier(0.22,1,0.36,1);
+}
+.gm-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--m-border);
+}
+.gm-header h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 17px; font-weight: 900; color: var(--m-navy);
+  margin: 0;
+}
+.gm-body { padding: 18px 22px 22px; }
+.gm-label {
+  display: block;
+  font-size: 12px; font-weight: 800;
+  color: var(--m-navy); letter-spacing: 0.3px;
+  margin-bottom: 6px;
+}
+.gm-input {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--m-border);
+  border-radius: var(--m-r-md);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px; color: var(--m-text);
+  background: var(--m-surface-2); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+.gm-input:focus {
+  border-color: var(--m-indigo);
+  box-shadow: 0 0 0 3.5px rgba(79,70,229,0.1);
+  background: white;
+}
+.gm-btn-primary {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 11px 20px;
+  background: linear-gradient(135deg, var(--m-indigo), var(--m-violet));
+  color: white; border: none; border-radius: var(--m-r-full);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 14px var(--m-glow);
+  transition: all 0.2s;
+}
+.gm-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,58,237,0.38); }
+
+/* ── Group modal close button ── */
+.gm-close-btn {
+  background: var(--m-surface-2);
+  border: 1.5px solid var(--m-border);
+  border-radius: var(--m-r-sm);
+  color: var(--m-muted);
+  font-size: 16px; cursor: pointer;
+  padding: 5px 10px; line-height: 1;
+  transition: all 0.15s;
+}
+.gm-close-btn:hover {
+  background: #FEF2F2; border-color: #FECACA;
+  color: #DC2626;
+}
+
+/* ── Group modal overlay needs pointer-events passthrough on card ── */
+.gm-overlay { pointer-events: all; }
+.gm-card    { pointer-events: all; }
+
+/* ================================================================
+   MESSAGES v2.2 FIXES
+   — conv-panel-top: heading row with New Group button
+   — new-group-btn:  visible indigo button in conversations panel
+   — chat-panel-header: fix missing display:flex
+   — group action buttons in chat header
+================================================================ */
+
+/* ── Conversations panel top row ── */
+.conv-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--m-border-soft);
+  flex-shrink: 0;
+  gap: 8px;
+}
+.conv-panel-top h3 {
+  /* Override the existing h3 rule that adds padding — this h3 is inside conv-panel-top */
+  padding: 0 !important;
+  border-bottom: none !important;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* ── "＋ Group" button — always visible in conversations panel ── */
+.new-group-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  border-radius: var(--m-r-full);
+  background: linear-gradient(135deg, var(--m-indigo), var(--m-violet));
+  color: white;
+  border: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px var(--m-glow);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.new-group-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(124,58,237,0.38);
+}
+
+/* ── Fix chat-panel-header missing display:flex ── */
+.chat-panel-header {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--m-border);
+  background: var(--m-surface);
+  flex-shrink: 0;
+  min-height: 56px;
+}
+
+/* ── Group action buttons inside chat header ── */
+.chat-hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--m-r-md);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid;
+  white-space: nowrap;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.chat-hdr-btn-indigo {
+  background: var(--m-lavender);
+  border-color: var(--m-lav-mid);
+  color: var(--m-indigo);
+}
+.chat-hdr-btn-indigo:hover {
+  background: var(--m-lav-mid);
+  border-color: var(--m-indigo);
+  transform: translateY(-1px);
+}
+.chat-hdr-btn-danger {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #DC2626;
+}
+.chat-hdr-btn-danger:hover {
+  background: #FEE2E2;
+  border-color: #EF4444;
+  transform: translateY(-1px);
+}
+
+/* ── Remove old conversations-panel h3 top padding that conflicts ── */
+.conversations-panel > h3 {
+  /* Legacy rule kept for safety — hidden when conv-panel-top is present */
+  display: none;
+}
+
+/* ── Group modal textarea (settings description field) ── */
+.gm-input[rows],
+textarea.gm-input {
+  display: block;
+  resize: vertical;
+  height: auto;
+  min-height: 72px;
+  line-height: 1.5;
+}
